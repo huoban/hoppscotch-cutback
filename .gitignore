@@ -1,0 +1,28 @@
+# 代码产物
+code/build/
+build/
+bin/
+obj/
+dist/
+
+# GitNexus 索引缓存
+.gitnexus/
+
+# AI 私有开发文档
+Ai开发文档/
+
+# 依赖与缓存
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+
+# 密钥与本地环境
+.env
+*.key
+*.pem
+*.p12
+
+# 临时文件
+*.log
+*.tmp
