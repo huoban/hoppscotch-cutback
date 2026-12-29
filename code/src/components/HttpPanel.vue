@@ -3,7 +3,7 @@
 // 交互参考 Hoppscotch Request.vue：单行方法+URL，下方标签页编辑
 import { ref, computed, onMounted, onUnmounted } from "vue";
 import KeyValueEditor from "./KeyValueEditor.vue";
-import { 使用请求仓库, 新建认证, 新建请求体 } from "../stores/请求";
+import { 使用请求仓库, 新建认证 } from "../stores/请求";
 import { 导入curl, 生成代码片段 } from "../lib/tauri";
 import type { 方法类型, 请求体配置, 认证配置 } from "../lib/types";
 
@@ -41,9 +41,9 @@ const 认证选项: { 标签: string; 值: 认证配置["类型"] }[] = [
   { 标签: "API Key", 值: "ApiKey" },
 ];
 
-/// 切换请求体类型
+/// 切换请求体类型（保留各类型已填内容）
 function 切换请求体(类型: 请求体配置["类型"]) {
-  仓库.当前请求.请求体 = 新建请求体(类型);
+  仓库.切换请求体类型(类型);
 }
 
 /// 切换认证类型

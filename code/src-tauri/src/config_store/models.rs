@@ -103,16 +103,21 @@ impl 键值对 {
 }
 
 /// 认证配置（None / Basic / Bearer / ApiKey）
+/// 标签名与前端 types.ts 的 `认证配置` 严格一致；alias 兼容旧版 snake_case 存档。
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(tag = "类型", rename_all = "snake_case")]
+#[serde(tag = "类型")]
 pub enum 认证配置 {
     /// 无认证
+    #[serde(rename = "无")]
     无,
     /// Basic 认证：用户名 + 密码
+    #[serde(rename = "基础")]
     基础 { 用户名: String, 密码: String },
     /// Bearer Token
+    #[serde(rename = "Bearer", alias = "bearer")]
     Bearer { 令牌: String },
     /// API Key：键值注入方式
+    #[serde(rename = "ApiKey", alias = "api_key")]
     ApiKey { 键名: String, 键值: String, 添加到: String },
 }
 
@@ -123,18 +128,24 @@ impl Default for 认证配置 {
 }
 
 /// 请求体配置（JSON / Raw / FormData / UrlEncoded / None）
+/// 标签名与前端 types.ts 的 `请求体配置` 严格一致；alias 兼容旧版 snake_case 存档。
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(tag = "类型", rename_all = "snake_case")]
+#[serde(tag = "类型")]
 pub enum 请求体配置 {
     /// JSON
+    #[serde(rename = "Json", alias = "json")]
     Json { 内容: String },
     /// 原始文本
+    #[serde(rename = "原始")]
     原始 { 内容: String, 文本类型: String },
     /// 表单数据（multipart）
+    #[serde(rename = "表单")]
     表单 { 字段: Vec<键值对> },
     /// URL 编码表单
+    #[serde(rename = "Url编码", alias = "url编码")]
     Url编码 { 字段: Vec<键值对> },
     /// 无请求体
+    #[serde(rename = "无")]
     无,
 }
 
@@ -142,6 +153,27 @@ impl Default for 请求体配置 {
     fn default() -> Self {
         请求体配置::无
     }
+}
+
+/// 请求体各类型草稿：切换请求体类型时保留此前输入，随请求规格持久化。
+/// 旧版存档缺少该字段时按空草稿处理。
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct 请求体草稿 {
+    /// JSON 文本内容
+    #[serde(default)]
+    pub json内容: Option<String>,
+    /// 原始文本内容
+    #[serde(default)]
+    pub 原始内容: Option<String>,
+    /// 原始文本类型
+    #[serde(default)]
+    pub 原始文本类型: Option<String>,
+    /// 表单字段
+    #[serde(default)]
+    pub 表单字段: Option<Vec<键值对>>,
+    /// URL 编码表单字段
+    #[serde(default)]
+    pub url编码字段: Option<Vec<键值对>>,
 }
 
 /// HTTP 请求规格（前端面板组装后传给 Rust 的完整请求描述）
@@ -166,6 +198,9 @@ pub struct 请求规格 {
     /// 用户备注（随请求配置保存；旧配置缺省为空串）
     #[serde(default)]
     pub 备注: String,
+    /// 请求体各类型草稿（切换保留并随请求配置保存；旧配置缺省为空）
+    #[serde(default)]
+    pub 请求体草稿: 请求体草稿,
 }
 
 /// 集合/请求树节点
@@ -290,6 +325,92 @@ mod 测试 {
         let 文本 = r#"{"方法":"GET","url":"","参数":[],"请求头":[],"认证":{"类型":"无"},"请求体":{"类型":"无"},"前置脚本":null,"测试脚本":null}"#;
         let 规格: 请求规格 = serde_json::from_str(文本).unwrap();
         assert_eq!(规格.备注, "");
+        assert!(规格.请求体草稿.json内容.is_none());
+        assert!(规格.请求体草稿.表单字段.is_none());
+    }
+
+    #[test]
+    fn 请求体草稿随请求规格保存往返() {
+        let 前端文本 = r#"{
+            "方法":"POST","url":"https://example.com","参数":[],"请求头":[],
+            "认证":{"类型":"Bearer","令牌":"tok"},
+            "请求体":{"类型":"表单","字段":[{"键":"当前","值":"1","启用":true}]},
+            "前置脚本":null,"测试脚本":null,"备注":"备注",
+            "请求体草稿":{
+                "json内容":"{\"a\":1}",
+                "原始内容":"raw-body",
+                "原始文本类型":"application/json",
+                "表单字段":[{"键":"保留","值":"2","启用":true}],
+                "url编码字段":[{"键":"u","值":"3","启用":true}]
+            }
+        }"#;
+        let 规格: 请求规格 = serde_json::from_str(前端文本).unwrap();
+        assert_eq!(规格.请求体草稿.json内容.as_deref(), Some("{\"a\":1}"));
+        assert_eq!(规格.请求体草稿.原始内容.as_deref(), Some("raw-body"));
+        assert_eq!(
+            规格.请求体草稿.原始文本类型.as_deref(),
+            Some("application/json")
+        );
+        assert_eq!(规格.请求体草稿.表单字段.as_ref().unwrap()[0].键, "保留");
+        assert_eq!(规格.请求体草稿.url编码字段.as_ref().unwrap()[0].键, "u");
+
+        let 序列化 = serde_json::to_string(&规格).unwrap();
+        let 还原: 请求规格 = serde_json::from_str(&序列化).unwrap();
+        assert_eq!(还原.请求体草稿.表单字段.as_ref().unwrap()[0].值, "2");
+        assert!(matches!(还原.请求体, 请求体配置::表单 { .. }));
+    }
+
+    #[test]
+    fn 前端请求体标签可反序列化并保持原名() {
+        let 文本 = r#"[
+            {"类型":"无"},
+            {"类型":"Json","内容":"{\"a\":1}"},
+            {"类型":"原始","内容":"abc","文本类型":"text/plain"},
+            {"类型":"表单","字段":[{"键":"a","值":"1","启用":true}]},
+            {"类型":"Url编码","字段":[{"键":"b","值":"2","启用":true}]}
+        ]"#;
+        let 列表: Vec<请求体配置> = serde_json::from_str(文本).unwrap();
+        assert!(matches!(列表[0], 请求体配置::无));
+        assert!(matches!(列表[1], 请求体配置::Json { .. }));
+        assert!(matches!(列表[2], 请求体配置::原始 { .. }));
+        assert!(matches!(列表[3], 请求体配置::表单 { .. }));
+        assert!(matches!(列表[4], 请求体配置::Url编码 { .. }));
+        let 序列化 = serde_json::to_string(&列表).unwrap();
+        assert!(序列化.contains(r#""类型":"Json""#), "{序列化}");
+        assert!(序列化.contains(r#""类型":"Url编码""#), "{序列化}");
+        // 兼容旧版 snake_case 存档
+        let 旧Json: 请求体配置 =
+            serde_json::from_str(r#"{"类型":"json","内容":"{}"}"#).unwrap();
+        assert!(matches!(旧Json, 请求体配置::Json { .. }));
+        let 旧编码: 请求体配置 =
+            serde_json::from_str(r#"{"类型":"url编码","字段":[]}"#).unwrap();
+        assert!(matches!(旧编码, 请求体配置::Url编码 { .. }));
+    }
+
+    #[test]
+    fn 前端认证标签可反序列化并保持原名() {
+        let 文本 = r#"[
+            {"类型":"无"},
+            {"类型":"基础","用户名":"u","密码":"p"},
+            {"类型":"Bearer","令牌":"tok"},
+            {"类型":"ApiKey","键名":"X-Key","键值":"v","添加到":"请求头"}
+        ]"#;
+        let 列表: Vec<认证配置> = serde_json::from_str(文本).unwrap();
+        assert!(matches!(列表[0], 认证配置::无));
+        assert!(matches!(列表[1], 认证配置::基础 { .. }));
+        assert!(matches!(列表[2], 认证配置::Bearer { .. }));
+        assert!(matches!(列表[3], 认证配置::ApiKey { .. }));
+        let 序列化 = serde_json::to_string(&列表).unwrap();
+        assert!(序列化.contains(r#""类型":"Bearer""#), "{序列化}");
+        assert!(序列化.contains(r#""类型":"ApiKey""#), "{序列化}");
+        // 兼容旧版 snake_case 存档
+        let 旧Bearer: 认证配置 =
+            serde_json::from_str(r#"{"类型":"bearer","令牌":"t"}"#).unwrap();
+        assert!(matches!(旧Bearer, 认证配置::Bearer { .. }));
+        let 旧ApiKey: 认证配置 =
+            serde_json::from_str(r#"{"类型":"api_key","键名":"k","键值":"v","添加到":"请求头"}"#)
+                .unwrap();
+        assert!(matches!(旧ApiKey, 认证配置::ApiKey { .. }));
     }
 
     #[test]

@@ -125,6 +125,7 @@ pub fn 解析(命令: &str) -> Result<请求规格> {
         前置脚本: None,
         测试脚本: None,
         备注: String::new(),
+        请求体草稿: Default::default(),
     })
 }
 

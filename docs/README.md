@@ -9,7 +9,7 @@
 
 ## 功能
 
-- **HTTP/REST**：方法、URL、Query 参数、Headers、认证（None/Basic/Bearer/API Key）、Body（JSON/Raw/FormData/UrlEncoded）、Bulk Edit、cURL 导入、备注
+- **HTTP/REST**：方法、URL、Query 参数、Headers、认证（None/Basic/Bearer/API Key）、Body（JSON/Raw/FormData/UrlEncoded，切换类型保留各类型已填内容并随请求保存）、Bulk Edit、cURL 导入、备注
 - **响应处理**：状态码、耗时、大小、正文（原始/JSON 美化）、响应头表格、图片预览、复制、下载、测试断言结果
 - **GraphQL**：Endpoint、Query、Variables、Headers、operationName、基础 Schema 内省、脚本与响应查看
 - **WebSocket**：连接、自定义请求头、发送文本、独立消息时间线、断开
@@ -58,8 +58,8 @@ pnpm tauri dev
 # 测试（Rust 单元 + 集成）
 cd src-tauri && cargo test
 
-# Windows x64 打包
-pnpm tauri:build
+# Windows x64 发布版可执行文件（不生成 NSIS 安装包）
+pnpm tauri build
 ```
 
 要求：Rust 1.97+、Node.js 20+、pnpm 10+、WebView2（Windows 10/11 自带）。

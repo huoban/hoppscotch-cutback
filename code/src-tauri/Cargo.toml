@@ -1,6 +1,6 @@
 [package]
 name = "apidebug"
-version = "26.1229.6"
+version = "26.1229.7"
 description = "ApiDebug - 参考 Hoppscotch 的单用户桌面 API 调试工具"
 edition = "2021"
 

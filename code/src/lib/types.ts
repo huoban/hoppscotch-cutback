@@ -26,6 +26,20 @@ export type 请求体配置 =
   | { 类型: "Url编码"; 字段: 键值对[] }
   | { 类型: "无" };
 
+/// 请求体各类型草稿（切换类型时保留，随请求规格保存）
+export interface 请求体草稿 {
+  /// JSON 文本内容
+  json内容?: string | null;
+  /// 原始文本内容
+  原始内容?: string | null;
+  /// 原始文本类型
+  原始文本类型?: string | null;
+  /// 表单字段
+  表单字段?: 键值对[] | null;
+  /// URL 编码表单字段
+  url编码字段?: 键值对[] | null;
+}
+
 /// 请求规格
 export interface 请求规格 {
   方法: string;
@@ -37,6 +51,7 @@ export interface 请求规格 {
   前置脚本: string | null;
   测试脚本: string | null;
   备注: string;
+  请求体草稿: 请求体草稿;
 }
 
 /// 应用设置

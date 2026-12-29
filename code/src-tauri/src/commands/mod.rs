@@ -416,6 +416,7 @@ pub async fn graphql_request(
         前置脚本: None,
         测试脚本: None,
         备注: String::new(),
+        请求体草稿: Default::default(),
     };
 
     if let Some(脚本) = 前置脚本.as_deref() {
