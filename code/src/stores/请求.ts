@@ -2,7 +2,7 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import type { 响应载荷, 请求规格, 键值对, 认证配置, 请求体配置 } from "../lib/types";
-import { 发送请求 } from "../lib/tauri";
+import { 发送请求, 设置窗口标题 } from "../lib/tauri";
 
 /// 当前请求关联的集合节点来源
 export interface 请求来源 {
@@ -64,7 +64,7 @@ export const 使用请求仓库 = defineStore("请求", () => {
   }
 
   /// 从历史/集合恢复请求到编辑区；来源为空表示与集合节点无关联
-  function 恢复请求(规格: 请求规格, 来源?: 请求来源) {
+  function 恢复请求(规格: 请求规格, 来源?: 请求来源, 配置路径?: string) {
     当前请求.value = {
       ...规格,
       备注: 规格.备注 ?? "",
@@ -73,6 +73,16 @@ export const 使用请求仓库 = defineStore("请求", () => {
       请求体草稿: 规格.请求体草稿 ?? {},
     };
     当前来源.value = 来源 ?? null;
+    void 设置当前配置路径(配置路径 ?? null);
+  }
+
+  /// 刷新窗口标题中的当前配置路径（空值仅显示固定基础标题）
+  async function 设置当前配置路径(路径: string | null) {
+    try {
+      await 设置窗口标题(路径);
+    } catch (错误) {
+      console.error("设置窗口标题失败：", 错误);
+    }
   }
 
   /// 切换请求体类型：保存当前类型的输入到草稿，并恢复目标类型此前的输入
@@ -131,6 +141,7 @@ export const 使用请求仓库 = defineStore("请求", () => {
     恢复请求,
     切换请求体类型,
     设置来源,
+    设置当前配置路径,
   };
 });
 

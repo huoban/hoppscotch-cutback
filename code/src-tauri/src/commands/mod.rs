@@ -466,3 +466,14 @@ pub fn 导入openapi(文本: String) -> Result<usize, String> {
     })
     .map_err(|e| e.to_string())
 }
+
+/// 设置主窗口标题：固定基础标题 + 可选当前配置路径（空则不追加路径）
+#[tauri::command]
+pub fn 设置窗口标题(窗口: tauri::WebviewWindow, 配置路径: Option<String>) -> Result<(), String> {
+    let 基础标题 = format!("API 调试工具 {}", env!("CARGO_PKG_VERSION"));
+    let 标题 = match 配置路径.as_deref().map(str::trim) {
+        Some(路径) if !路径.is_empty() => format!("{基础标题} 当前配置 {路径}"),
+        _ => 基础标题,
+    };
+    窗口.set_title(&标题).map_err(|e| e.to_string())
+}

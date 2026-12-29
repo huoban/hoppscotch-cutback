@@ -94,6 +94,7 @@ pub fn run() {
             commands::生成代码片段,
             commands::导入curl,
             commands::导入openapi,
+            commands::设置窗口标题,
         ])
         .run(tauri::generate_context!())
         .expect("运行 Tauri 应用时出错");

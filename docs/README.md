@@ -14,7 +14,7 @@
 - **GraphQL**：Endpoint、Query、Variables、Headers、operationName、基础 Schema 内省、脚本与响应查看
 - **WebSocket**：连接、自定义请求头、发送文本、独立消息时间线、断开
 - **SSE**：连接、自定义请求头、事件流解析（event/data/id/retry）、事件列表、断线自动重连（携带 Last-Event-ID）、断开
-- **集合**：集合/文件夹/请求树 CRUD、嵌套、页面内保存对话框（预填节点路径与名称、可选保存节点；同路径同名称覆盖，任一不同则新建且旧配置不动）、Hoppscotch 兼容 JSON 导入导出、OpenAPI/Swagger（JSON/YAML）基础导入
+- **集合**：集合/文件夹/请求树 CRUD、嵌套、页面内保存对话框（预填节点路径与名称、可选保存节点；同路径同名称覆盖，任一不同则新建且旧配置不动）、打开配置时窗口标题追加当前配置路径（`当前配置 /文件夹/节点名`）、Hoppscotch 兼容 JSON 导入导出、OpenAPI/Swagger（JSON/YAML）基础导入
 - **历史**：请求历史、过滤、恢复请求、数量上限配置
 - **环境变量**：环境增删改查、`{{变量名}}` 占位符替换、激活环境
 - **脚本**：Pre-Request Script、Post-Request Tests（boa 受限 JS 环境：env/request/response/test）

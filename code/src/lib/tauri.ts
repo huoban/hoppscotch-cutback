@@ -83,3 +83,7 @@ export const 集合导入 = (文本: string) =>
 /// 导入：解析 OpenAPI/Swagger（JSON/YAML）并追加到集合树
 export const 导入openapi = (文本: string) =>
   invoke<number>("导入openapi", { 文本 });
+
+/// 设置主窗口标题：固定基础标题 + 当前配置路径（空值仅显示基础标题）
+export const 设置窗口标题 = (配置路径: string | null) =>
+  invoke<void>("设置窗口标题", { 配置路径 });

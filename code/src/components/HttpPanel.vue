@@ -323,7 +323,7 @@ async function 生成片段(语言: string) {
         <textarea
           v-model="仓库.当前请求.备注"
           placeholder="输入备注..."
-          class="h-64 w-full resize-y rounded bg-primaryLight p-3 text-xs text-text placeholder-divider focus:outline-none focus:ring-1 focus:ring-accent"
+          class="h-[1100px] w-full resize-y rounded bg-primaryLight p-3 text-xs text-text placeholder-divider focus:outline-none focus:ring-1 focus:ring-accent"
         ></textarea>
       </div>
     </div>
