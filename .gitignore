@@ -4,6 +4,8 @@ build/
 bin/
 obj/
 dist/
+target/
+code/src-tauri/gen/
 
 # GitNexus 索引缓存
 .gitnexus/
