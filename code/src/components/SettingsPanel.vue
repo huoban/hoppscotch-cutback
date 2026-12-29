@@ -1,14 +1,12 @@
 <script setup lang="ts">
-// 设置面板：主题、HTTP/HTTPS 代理配置与历史记录上限（持久化到 settings.json）
+// 设置面板：HTTP/HTTPS 代理配置与历史记录上限（持久化到 settings.json）
 import { ref, onMounted } from "vue";
 import { 读取设置, 保存设置 } from "../lib/tauri";
-import { 应用主题 } from "../lib/theme";
-import type { 设置, 主题Mode } from "../lib/types";
+import type { 设置 } from "../lib/types";
 
 /// 设置数据（完整结构，避免覆盖缺省字段）
 const 设置数据 = ref<设置>({
   schema_version: 1,
-  主题: "系统",
   代理: null,
   历史上限: 500,
   快捷键: {},
@@ -32,19 +30,6 @@ onMounted(async () => {
   }
 });
 
-/// 主题选项
-const 主题选项: { 标签: string; 值: 主题Mode }[] = [
-  { 标签: "跟随系统", 值: "系统" },
-  { 标签: "浅色", 值: "浅色" },
-  { 标签: "深色", 值: "深色" },
-];
-
-/// 切换主题：立即生效并保存
-async function 切换主题() {
-  应用主题(设置数据.value.主题);
-  await 保存();
-}
-
 /// 保存代理与历史上限
 async function 保存() {
   try {
@@ -65,21 +50,8 @@ async function 保存() {
 
 <template>
   <div class="flex flex-col gap-3 text-xs">
-    <!-- 主题 -->
-    <div class="flex flex-col gap-2">
-      <p class="font-medium text-text">主题</p>
-      <select
-        v-model="设置数据.主题"
-        class="rounded bg-primaryLight px-2 py-1.5 text-text focus:outline-none focus:ring-1 focus:ring-accent"
-        @change="切换主题"
-      >
-        <option v-for="选项 in 主题选项" :key="选项.值" :value="选项.值">
-          {{ 选项.标签 }}
-        </option>
-      </select>
-    </div>
     <!-- 代理配置 -->
-    <div class="flex flex-col gap-2 border-t border-divider pt-2">
+    <div class="flex flex-col gap-2">
       <p class="font-medium text-text">HTTP/HTTPS 代理</p>
       <label class="flex items-center gap-2 text-text/70">
         <input type="checkbox" v-model="代理启用" class="accent-accent" />

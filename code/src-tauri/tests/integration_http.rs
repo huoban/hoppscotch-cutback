@@ -76,6 +76,7 @@ async fn 发送请求并收集响应() {
         请求体: 请求体配置::无,
         前置脚本: None,
         测试脚本: None,
+        备注: String::new(),
     };
 
     let 载荷 = http_client::发送请求(&spec, &vec![], &客户端)
@@ -113,6 +114,7 @@ async fn 变量替换后发送() {
         请求体: 请求体配置::无,
         前置脚本: None,
         测试脚本: None,
+        备注: String::new(),
     };
     let 变量: 变量表 = vec![("路径".to_string(), "v1".to_string())];
 

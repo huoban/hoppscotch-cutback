@@ -8,9 +8,6 @@ export interface 键值对 {
   启用: boolean;
 }
 
-/// 主题模式
-export type 主题Mode = "系统" | "浅色" | "深色";
-
 /// HTTP 方法
 export type 方法类型 = "GET" | "POST" | "PUT" | "DELETE" | "PATCH" | "HEAD" | "OPTIONS";
 
@@ -39,12 +36,12 @@ export interface 请求规格 {
   请求体: 请求体配置;
   前置脚本: string | null;
   测试脚本: string | null;
+  备注: string;
 }
 
 /// 应用设置
 export interface 设置 {
   schema_version: number;
-  主题: 主题Mode;
   代理: { 地址: string; 启用: boolean } | null;
   历史上限: number;
   快捷键: Record<string, string>;

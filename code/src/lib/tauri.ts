@@ -62,9 +62,9 @@ export const 导入curl = (命令: string) =>
 export const 集合新建文件夹 = (父id: string, 名称: string) =>
   invoke<string>("集合新建文件夹", { 父id, 名称 });
 
-/// 集合：新建请求条目
-export const 集合新建请求 = (父id: string, 名称: string, 请求: 请求规格) =>
-  invoke<string>("集合新建请求", { 父id, 名称, 请求 });
+/// 集合：保存请求条目（父路径+名称已存在则覆盖，否则新建；返回节点 ID）
+export const 集合保存请求 = (父id: string, 名称: string, 请求: 请求规格) =>
+  invoke<string>("集合保存请求", { 父id, 名称, 请求 });
 
 /// 集合：重命名节点
 export const 集合重命名 = (节点id: string, 名称: string) =>

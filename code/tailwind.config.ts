@@ -1,11 +1,10 @@
 import type { Config } from "tailwindcss";
 
-// 颜色通过 CSS 变量提供，支持浅色/深色主题切换（变量定义见 src/style.css）
+// 颜色通过 CSS 变量提供（固定浅色主题，变量定义见 src/style.css）
 const 颜色 = (变量名: string) => `rgb(var(${变量名}) / <alpha-value>)`;
 
-// ApiDebug 主题 token：参考 Hoppscotch 面板布局
+// ApiDebug 配色 token：参考 Hoppscotch 面板布局
 export default {
-  darkMode: "class",
   content: ["./index.html", "./src/**/*.{vue,ts}"],
   theme: {
     extend: {

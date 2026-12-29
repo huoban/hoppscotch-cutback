@@ -1,7 +1,7 @@
 {
   "name": "apidebug",
   "private": true,
-  "version": "26.1229.3",
+  "version": "26.1229.6",
   "type": "module",
   "scripts": {
     "dev": "vite",

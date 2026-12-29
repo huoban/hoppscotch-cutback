@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // ApiDebug 主布局：参考 Hoppscotch 的三栏结构
 // 左侧栏（集合/环境/历史）+ 中间请求面板 + 右侧响应面板
-import { ref, onMounted } from "vue";
+import { ref } from "vue";
 import HttpPanel from "./components/HttpPanel.vue";
 import ResponsePanel from "./components/ResponsePanel.vue";
 import RealtimePanel from "./components/RealtimePanel.vue";
@@ -10,8 +10,6 @@ import CollectionTree from "./components/CollectionTree.vue";
 import EnvironmentManager from "./components/EnvironmentManager.vue";
 import HistoryList from "./components/HistoryList.vue";
 import SettingsPanel from "./components/SettingsPanel.vue";
-import { 读取设置 } from "./lib/tauri";
-import { 应用主题 } from "./lib/theme";
 
 // 当前激活的左侧栏标签
 const 激活标签 = ref<"集合" | "环境" | "历史" | "设置">("集合");
@@ -19,15 +17,6 @@ const 激活标签 = ref<"集合" | "环境" | "历史" | "设置">("集合");
 // 主区域协议：REST / GraphQL / WebSocket / SSE
 const 协议 = ref<"REST" | "GraphQL" | "WebSocket" | "SSE">("REST");
 
-// 启动时读取设置并应用主题
-onMounted(async () => {
-  try {
-    const 设置 = await 读取设置();
-    应用主题(设置.主题);
-  } catch (错误) {
-    console.error("读取主题设置失败", 错误);
-  }
-});
 </script>
 
 <template>

@@ -1,7 +1,7 @@
 //! ConfigStore：配置存储的唯一入口。
 //!
 //! 职责：
-//! - 基于可执行文件所在目录解析 `config/`（不使用 %APPDATA%）；
+//! - 基于可执行文件所在目录解析 `apidebug_config/`（不使用 %APPDATA%）；
 //! - 启动时执行检测流程（detect 模块）；
 //! - 提供五个配置文件的内存状态与原子保存（保存时只更新对应文件）。
 
@@ -24,7 +24,7 @@ static 全局存储: Lazy<RwLock<Option<ConfigStore>>> = Lazy::new(|| RwLock::ne
 /// 配置存储：持有五个配置文件的内存状态
 #[derive(Clone)]
 pub struct ConfigStore {
-    /// exe 同级 config/ 目录绝对路径
+    /// exe 同级 apidebug_config/ 目录绝对路径
     pub 目录: PathBuf,
     pub 设置: 设置,
     /// 工作区数据由保存命令与后续模块读取
@@ -36,7 +36,7 @@ pub struct ConfigStore {
 }
 
 impl ConfigStore {
-    /// 解析 exe 同级 config/ 目录
+    /// 解析 exe 同级 apidebug_config/ 目录
     pub fn 解析目录() -> Result<PathBuf> {
         let 可执行文件 = std::env::current_exe()
             .context("无法定位可执行文件路径")?;
@@ -44,7 +44,7 @@ impl ConfigStore {
             .parent()
             .context("可执行文件路径缺少父目录")?
             .to_path_buf();
-        Ok(启动目录.join("config"))
+        Ok(启动目录.join("apidebug_config"))
     }
 
     /// 启动时执行完整检测并初始化全局存储；失败返回中文错误

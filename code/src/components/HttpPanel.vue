@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// HTTP/REST 请求面板：方法选择 + URL + 发送按钮 + 参数/请求头/请求体/认证标签页
+// HTTP/REST 请求面板：方法选择 + URL + 发送按钮 + 参数/请求头/请求体/认证/脚本/备注标签页
 // 交互参考 Hoppscotch Request.vue：单行方法+URL，下方标签页编辑
 import { ref, computed, onMounted, onUnmounted } from "vue";
 import KeyValueEditor from "./KeyValueEditor.vue";
@@ -10,7 +10,7 @@ import type { 方法类型, 请求体配置, 认证配置 } from "../lib/types";
 const 仓库 = 使用请求仓库();
 
 /// 激活标签页
-const 激活标签 = ref<"参数" | "请求头" | "请求体" | "认证" | "脚本">("参数");
+const 激活标签 = ref<"参数" | "请求头" | "请求体" | "认证" | "脚本" | "备注">("参数");
 
 /// HTTP 方法列表
 const 方法列表: readonly 方法类型[] = ["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"];
@@ -142,7 +142,7 @@ async function 生成片段(语言: string) {
     <!-- 标签页 -->
     <div class="flex gap-1 border-b border-divider px-3">
       <button
-        v-for="标签 in (['参数', '请求头', '请求体', '认证', '脚本'] as const)"
+        v-for="标签 in (['参数', '请求头', '请求体', '认证', '脚本', '备注'] as const)"
         :key="标签"
         class="border-b-2 px-3 py-2 text-xs font-medium transition"
         :class="
@@ -316,6 +316,15 @@ async function 生成片段(语言: string) {
             class="h-32 w-full resize-y rounded bg-primaryLight p-3 font-mono text-xs text-text placeholder-divider focus:outline-none focus:ring-1 focus:ring-accent"
           ></textarea>
         </div>
+      </div>
+      <!-- 备注 -->
+      <div v-else-if="激活标签 === '备注'" class="flex flex-col gap-2">
+        <p class="text-xs text-text/50">备注内容随请求配置一同保存</p>
+        <textarea
+          v-model="仓库.当前请求.备注"
+          placeholder="输入备注..."
+          class="h-64 w-full resize-y rounded bg-primaryLight p-3 text-xs text-text placeholder-divider focus:outline-none focus:ring-1 focus:ring-accent"
+        ></textarea>
       </div>
     </div>
   </div>

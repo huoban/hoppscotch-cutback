@@ -46,6 +46,103 @@ pub fn 新建请求条目(
     Ok(id)
 }
 
+/// 保存请求条目：名称与目标路径（父id）共同确定一个配置。
+/// - 目标路径下已存在同名请求：覆盖保存该请求（同一配置，不新增）
+/// - 目标路径下没有同名请求：视为新配置新建条目，原旧配置保持不变
+pub fn 保存请求条目(
+    存储: &mut ConfigStore,
+    父id: &str,
+    名称: &str,
+    请求: 请求规格,
+) -> Result<String> {
+    if !父id.is_empty() && !文件夹存在(&存储.集合.树, 父id) {
+        anyhow::bail!("父节点不存在: {父id}");
+    }
+    if let Some(已有id) = 查找同名请求id(&存储.集合.树, 父id, 名称) {
+        if 更新请求节点(&mut 存储.集合.树, &已有id, 请求.clone()) {
+            存储
+                .保存集合(存储.集合.clone())
+                .map_err(|e| anyhow::anyhow!("保存集合失败: {e}"))?;
+            return Ok(已有id);
+        }
+    }
+    let id = uuid::Uuid::new_v4().to_string();
+    let 节点 = 集合节点::请求 {
+        id: id.clone(),
+        名称: 名称.to_string(),
+        请求: Box::new(请求),
+    };
+    插入节点(存储, 父id, 节点)?;
+    Ok(id)
+}
+
+/// 目标文件夹是否存在
+fn 文件夹存在(树: &[集合节点], 父id: &str) -> bool {
+    for 项 in 树 {
+        if let 集合节点::文件夹 { id, 子节点, .. } = 项 {
+            if id == 父id || 文件夹存在(子节点, 父id) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// 在指定父文件夹（空串=根）下查找同名请求节点 ID
+fn 查找同名请求id(树: &[集合节点], 父id: &str, 名称: &str) -> Option<String> {
+    if 父id.is_empty() {
+        return 树.iter().find_map(|项| match 项 {
+            集合节点::请求 {
+                id,
+                名称: 节点名,
+                ..
+            } if 节点名 == 名称 => Some(id.clone()),
+            _ => None,
+        });
+    }
+    for 项 in 树 {
+        if let 集合节点::文件夹 { id, 子节点, .. } = 项 {
+            if id == 父id {
+                return 子节点.iter().find_map(|子| match 子 {
+                    集合节点::请求 {
+                        id,
+                        名称: 节点名,
+                        ..
+                    } if 节点名 == 名称 => Some(id.clone()),
+                    _ => None,
+                });
+            }
+            if let Some(找到) = 查找同名请求id(子节点, 父id, 名称) {
+                return Some(找到);
+            }
+        }
+    }
+    None
+}
+
+/// 递归更新请求节点（仅匹配请求节点，名称不变）
+fn 更新请求节点(树: &mut [集合节点], 目标id: &str, 请求: 请求规格) -> bool {
+    for 项 in 树.iter_mut() {
+        match 项 {
+            集合节点::请求 {
+                id,
+                请求: 请求字段,
+                ..
+            } if id == 目标id => {
+                **请求字段 = 请求;
+                return true;
+            }
+            集合节点::文件夹 { 子节点, .. } => {
+                if 更新请求节点(子节点, 目标id, 请求.clone()) {
+                    return true;
+                }
+            }
+            _ => {}
+        }
+    }
+    false
+}
+
 /// 向父节点（空串=根）插入节点；父不存在时报错
 fn 插入节点(存储: &mut ConfigStore, 父id: &str, 节点: 集合节点) -> Result<()> {
     if 父id.is_empty() {
@@ -245,6 +342,7 @@ fn 默认请求() -> 请求规格 {
         请求体: crate::config_store::models::请求体配置::无,
         前置脚本: None,
         测试脚本: None,
+        备注: String::new(),
     }
 }
 
@@ -293,6 +391,67 @@ mod 测试 {
         删除节点(&mut 存储, &请求id).unwrap();
         删除节点(&mut 存储, &文件夹id).unwrap();
         assert!(存储.集合.树.is_empty());
+    }
+
+    #[test]
+    fn 保存请求条目按名称与路径覆盖或新建() {
+        let mut 存储 = 测试存储();
+        let 目录1 = 新建文件夹(&mut 存储, "", "目录1").unwrap();
+        let 目录2 = 新建文件夹(&mut 存储, "", "目录2").unwrap();
+        let 请求id = 新建请求条目(&mut 存储, &目录1, "原请求", 默认请求()).unwrap();
+
+        // 名称与路径相同：覆盖同一个配置
+        let mut 新请求 = 默认请求();
+        新请求.url = "https://example.com/api".into();
+        新请求.备注 = "测试备注".into();
+        let 返回id = 保存请求条目(&mut 存储, &目录1, "原请求", 新请求.clone()).unwrap();
+        assert_eq!(返回id, 请求id);
+        assert_eq!(存储.集合.树[0].子节点计数(), 1);
+        match &存储.集合.树[0] {
+            集合节点::文件夹 { 子节点, .. } => match &子节点[0] {
+                集合节点::请求 { 名称, 请求, .. } => {
+                    assert_eq!(名称, "原请求");
+                    assert_eq!(请求.备注, "测试备注");
+                    assert_eq!(请求.url, "https://example.com/api");
+                }
+                _ => panic!("应为请求节点"),
+            },
+            _ => panic!("应为文件夹节点"),
+        }
+
+        // 路径不同、名称相同：视为新配置，原配置不动
+        let mut 移动请求 = 默认请求();
+        移动请求.url = "https://example.com/new".into();
+        let 新id = 保存请求条目(&mut 存储, &目录2, "原请求", 移动请求.clone()).unwrap();
+        assert_ne!(新id, 请求id);
+        assert_eq!(存储.集合.树[0].子节点计数(), 1);
+        assert_eq!(存储.集合.树[1].子节点计数(), 1);
+        match &存储.集合.树[0] {
+            集合节点::文件夹 { 子节点, .. } => match &子节点[0] {
+                集合节点::请求 { 请求, .. } => {
+                    assert_eq!(请求.url, "https://example.com/api");
+                    assert_eq!(请求.备注, "测试备注");
+                }
+                _ => panic!("应为请求节点"),
+            },
+            _ => panic!("应为文件夹节点"),
+        }
+
+        // 路径相同、名称不同：视为新配置，原配置不动
+        let 名称新id = 保存请求条目(&mut 存储, &目录1, "新名字", 默认请求()).unwrap();
+        assert_ne!(名称新id, 请求id);
+        assert_eq!(存储.集合.树[0].子节点计数(), 2);
+
+        // 目标路径下已有同名配置：覆盖该配置而非重复新建
+        let 覆盖id = 保存请求条目(&mut 存储, &目录1, "新名字", 默认请求()).unwrap();
+        assert_eq!(覆盖id, 名称新id);
+        assert_eq!(存储.集合.树[0].子节点计数(), 2);
+
+        // 根路径下新建与覆盖
+        let 根id = 保存请求条目(&mut 存储, "", "根请求", 默认请求()).unwrap();
+        let 根覆盖id = 保存请求条目(&mut 存储, "", "根请求", 默认请求()).unwrap();
+        assert_eq!(根id, 根覆盖id);
+        assert_eq!(存储.集合.树.len(), 3);
     }
 
     #[test]

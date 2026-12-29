@@ -366,6 +366,7 @@ mod 测试 {
             请求体: 请求体配置::无,
             前置脚本: None,
             测试脚本: None,
+            备注: String::new(),
         };
         let 处理 = 预处理(&spec, &vec![]);
         assert!(处理.url.contains("X-Api-Key=k1"));

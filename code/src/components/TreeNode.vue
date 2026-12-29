@@ -39,10 +39,16 @@ function 切换展开(id: string) {
   else 展开id集合.add(id);
 }
 
-/// 恢复请求到编辑区
+/// 恢复请求到编辑区，并记录其集合节点来源
 function 恢复请求() {
   if (是文件夹(props.节点)) return;
-  请求仓库.恢复请求((props.节点 as any).请求);
+  const 节点id = idOf(props.节点);
+  const 位置 = 仓库.查找节点信息(节点id);
+  请求仓库.恢复请求((props.节点 as any).请求, {
+    节点id,
+    名称: 位置?.名称 ?? props.节点.名称,
+    父id: 位置?.父id ?? "",
+  });
 }
 
 /// 删除节点

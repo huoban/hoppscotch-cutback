@@ -62,7 +62,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(
             move |应用, _参数, _当前目录| {
-                // 第二个实例启动时聚焦已有窗口，避免两个进程同时写 config/
+                // 第二个实例启动时聚焦已有窗口，避免两个进程同时写 apidebug_config/
                 if let Some(窗口) = 应用.get_webview_window("main") {
                     let _ = 窗口.set_focus();
                 }
@@ -80,7 +80,7 @@ pub fn run() {
             commands::清空历史,
             commands::删除历史,
             commands::集合新建文件夹,
-            commands::集合新建请求,
+            commands::集合保存请求,
             commands::集合重命名,
             commands::集合删除,
             commands::集合导出,

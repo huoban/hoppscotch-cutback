@@ -249,10 +249,14 @@ pub fn 集合新建文件夹(父id: String, 名称: String) -> Result<String, St
         .map_err(|e| e.to_string())
 }
 
-/// 集合：新建请求条目（保存完整请求规格）
+/// 集合：保存请求条目（目标父路径+名称已存在则覆盖，否则新建；原旧配置不动）
 #[tauri::command]
-pub fn 集合新建请求(父id: String, 名称: String, 请求: 请求规格) -> Result<String, String> {
-    ConfigStore::修改(|存储| collection_service::新建请求条目(存储, &父id, &名称, 请求))
+pub fn 集合保存请求(
+    父id: String,
+    名称: String,
+    请求: 请求规格,
+) -> Result<String, String> {
+    ConfigStore::修改(|存储| collection_service::保存请求条目(存储, &父id, &名称, 请求))
         .map_err(|e| e.to_string())
 }
 
@@ -411,6 +415,7 @@ pub async fn graphql_request(
         请求体: 请求体配置::Json { 内容: 体文本 },
         前置脚本: None,
         测试脚本: None,
+        备注: String::new(),
     };
 
     if let Some(脚本) = 前置脚本.as_deref() {

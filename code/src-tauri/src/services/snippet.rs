@@ -286,6 +286,7 @@ mod 测试 {
             },
             前置脚本: None,
             测试脚本: None,
+            备注: String::new(),
         }
     }
 

@@ -1,30 +1,12 @@
 //! 配置数据模型定义
 //!
-//! 所有持久化到 exe 同级 `config/` 的 JSON 文件结构集中在此定义。
+//! 所有持久化到 exe 同级 `apidebug_config/` 的 JSON 文件结构集中在此定义。
 //! 每个文件均包含 `schema_version` 字段，便于后续版本迁移。
 
 use serde::{Deserialize, Serialize};
 
 /// 当前配置 schema 版本；低于此版本的文件会触发迁移
 pub const 当前模式版本: u32 = 1;
-
-/// 主题模式：跟随系统 / 浅色 / 深色
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum 主题模式 {
-    /// 跟随系统
-    系统,
-    /// 浅色
-    浅色,
-    /// 深色
-    深色,
-}
-
-impl Default for 主题模式 {
-    fn default() -> Self {
-        主题模式::系统
-    }
-}
 
 /// HTTP/HTTPS 代理配置
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -39,8 +21,6 @@ pub struct 代理配置 {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct 设置 {
     pub schema_version: u32,
-    /// 主题；界面固定中文，无语言字段
-    pub 主题: 主题模式,
     /// 代理配置；None 表示未配置
     pub 代理: Option<代理配置>,
     /// 历史记录上限
@@ -53,7 +33,6 @@ impl Default for 设置 {
     fn default() -> Self {
         设置 {
             schema_version: 当前模式版本,
-            主题: 主题模式::系统,
             代理: None,
             历史上限: 500,
             快捷键: {
@@ -184,6 +163,9 @@ pub struct 请求规格 {
     pub 前置脚本: Option<String>,
     /// Post-Request 测试脚本
     pub 测试脚本: Option<String>,
+    /// 用户备注（随请求配置保存；旧配置缺省为空串）
+    #[serde(default)]
+    pub 备注: String,
 }
 
 /// 集合/请求树节点
@@ -301,6 +283,13 @@ mod 测试 {
         let 还原: 设置 = serde_json::from_str(&文本).unwrap();
         assert_eq!(还原.schema_version, 当前模式版本);
         assert_eq!(还原.历史上限, 500);
+    }
+
+    #[test]
+    fn 旧请求规格缺少备注可反序列化() {
+        let 文本 = r#"{"方法":"GET","url":"","参数":[],"请求头":[],"认证":{"类型":"无"},"请求体":{"类型":"无"},"前置脚本":null,"测试脚本":null}"#;
+        let 规格: 请求规格 = serde_json::from_str(文本).unwrap();
+        assert_eq!(规格.备注, "");
     }
 
     #[test]

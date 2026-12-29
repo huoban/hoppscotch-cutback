@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* HopperDesk 全局样式：浅色主题（默认）与深色主题（.dark）颜色变量 */
+/* HopperDesk 全局样式：固定浅色主题颜色变量 */
 :root {
   --color-primary: 229 229 229;
   --color-primary-light: 217 217 217;
@@ -29,34 +29,6 @@
   --color-status-redirect: 154 103 0;
   --color-status-error: 179 56 44;
   --color-status-info: 26 95 180;
-}
-
-.dark {
-  --color-primary: 30 30 30;
-  --color-primary-light: 45 45 45;
-  --color-primary-dark: 20 20 20;
-  --color-secondary: 37 37 37;
-  --color-secondary-light: 55 55 55;
-  --color-secondary-dark: 80 80 80;
-  --color-divider: 70 70 70;
-  --color-accent: 124 111 240;
-  --color-accent-light: 150 140 246;
-  --color-accent-dark: 91 69 230;
-  --color-text: 230 230 230;
-  --color-text-light: 245 245 245;
-  --color-text-dark: 200 200 200;
-  --color-error: 232 106 92;
-  --color-method-get: 106 166 255;
-  --color-method-post: 111 207 151;
-  --color-method-put: 232 192 102;
-  --color-method-delete: 243 139 125;
-  --color-method-patch: 183 148 244;
-  --color-method-head: 244 169 102;
-  --color-method-options: 102 204 198;
-  --color-status-ok: 111 207 151;
-  --color-status-redirect: 232 192 102;
-  --color-status-error: 243 139 125;
-  --color-status-info: 106 166 255;
 }
 
 html,
