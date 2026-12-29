@@ -19,8 +19,15 @@ pub fn 生成(规格: &请求规格, 语言: &str) -> String {
     }
 }
 
-/// 求值后的请求地址（查询参数形式的 API Key 会拼接到 URL）
+/// 求值后的请求地址（Query 参数与查询参数形式的 API Key 拼接进 URL）
 fn 求值地址(规格: &请求规格) -> String {
+    // 与前端发送前一致：过滤未启用行与键值全空行
+    let mut 参数: Vec<(String, String)> = 规格
+        .参数
+        .iter()
+        .filter(|项| 项.启用 && (!项.键.is_empty() || !项.值.is_empty()))
+        .map(|项| (项.键.clone(), 项.值.clone()))
+        .collect();
     if let 认证配置::ApiKey {
         键名,
         键值,
@@ -28,10 +35,10 @@ fn 求值地址(规格: &请求规格) -> String {
     } = &规格.认证
     {
         if 添加到 == "查询参数" && !键名.is_empty() {
-            return 拼接查询参数(规格.url.clone(), &[(键名.clone(), 键值.clone())]);
+            参数.push((键名.clone(), 键值.clone()));
         }
     }
-    规格.url.clone()
+    拼接查询参数(规格.url.clone(), &参数)
 }
 
 /// 完整请求头：启用项 + 认证注入（Bearer / Basic / 请求头形式 API Key）
@@ -357,6 +364,30 @@ mod 测试 {
             添加到: "查询参数".into(),
         };
         let 片段 = 生成(&规格, "curl");
-        assert!(片段.contains("https://api.example.com/users?api_key=k1"));
+        assert!(片段.contains("https://api.example.com/users?q=test&api_key=k1"));
+    }
+
+    #[test]
+    fn 查询参数拼接到各语言地址() {
+        let mut 规格 = 测试规格();
+        规格.方法 = "GET".into();
+        规格.参数 = vec![
+            键值对::新建("a", "1"),
+            键值对::新建("b", "2 3"),
+            键值对 {
+                键: "停用".into(),
+                值: "x".into(),
+                启用: false,
+            },
+            键值对::新建("", ""),
+        ];
+        for 语言 in ["curl", "fetch", "axios", "python", "go", "rust"] {
+            let 片段 = 生成(&规格, 语言);
+            assert!(
+                片段.contains("https://api.example.com/users?a=1&b=2%203"),
+                "{语言} 片段缺少查询参数：{片段}"
+            );
+            assert!(!片段.contains("停用"), "{语言} 片段不应包含未启用参数");
+        }
     }
 }
