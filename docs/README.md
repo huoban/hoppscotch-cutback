@@ -1,3 +1,6 @@
+# 有问题别问！AI全自动。
+
+# hoppscotch它总升级，单用户也用不到那么多功能于是AI精简了下最终生成项目
 # HopperDesk
 
 参考 [Hoppscotch](https://github.com/hoppscotch/hoppscotch) UI 样式与交互重制的 **Windows x64 单用户桌面 API 调试工具**。基于 Tauri 2 + Rust 后端 + Vue 3 前端。
